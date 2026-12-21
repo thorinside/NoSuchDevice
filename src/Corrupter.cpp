@@ -1,4 +1,5 @@
 #include "plugin.hpp"
+#include "PanelStyle.hpp"
 #include "corrupter_dsp/engine.h"
 
 #include <cmath>
@@ -576,13 +577,13 @@ struct CorrupterDisplay : LedDisplay {
 			// Draw placeholder in module browser
 			nvgBeginPath(args.vg);
 			nvgRect(args.vg, 0, 0, box.size.x, box.size.y);
-			nvgFillColor(args.vg, nvgRGB(0x0a, 0x1a, 0x2a));
+			nvgFillColor(args.vg, nvgRGB(0x16, 0x0d, 0x20));
 			nvgFill(args.vg);
 
 			if (font) {
 				nvgFontFaceId(args.vg, font->handle);
 				nvgFontSize(args.vg, 10);
-				nvgFillColor(args.vg, nvgRGB(0x40, 0xc0, 0xc0));
+				nvgFillColor(args.vg, nvgRGB(0xcc, 0xec, 0x43));
 				nvgTextAlign(args.vg, NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE);
 				nvgText(args.vg, box.size.x / 2, box.size.y / 2, "CORRUPTER", NULL);
 			}
@@ -594,7 +595,7 @@ struct CorrupterDisplay : LedDisplay {
 		// Dark background
 		nvgBeginPath(args.vg);
 		nvgRect(args.vg, 0, 0, box.size.x, box.size.y);
-		nvgFillColor(args.vg, nvgRGB(0x05, 0x10, 0x18));
+		nvgFillColor(args.vg, nvgRGB(0x16, 0x0d, 0x20));
 		nvgFill(args.vg);
 
 		float w = box.size.x;
@@ -614,10 +615,10 @@ struct CorrupterDisplay : LedDisplay {
 			float bar_h = amp * mid_y;
 			float x = b * col_w;
 
-			// Gradient: dark teal (low) to bright cyan (high)
-			int r = static_cast<int>(0x10 + amp * 0x60);
-			int g = static_cast<int>(0x60 + amp * 0x9f);
-			int b_col = static_cast<int>(0x80 + amp * 0x7f);
+			// Gradient: muted violet to electric lime
+			int r = static_cast<int>(0x78 + amp * 0x54);
+			int g = static_cast<int>(0x67 + amp * 0x85);
+			int b_col = static_cast<int>(0x89 - amp * 0x46);
 
 			nvgBeginPath(args.vg);
 			nvgRect(args.vg, x, mid_y - bar_h, col_w, bar_h * 2.f);
@@ -652,20 +653,20 @@ struct CorrupterDisplay : LedDisplay {
 
 		// BND / BRK / FRZ — lit when enabled
 		if (module->persistent.bend_enabled) {
-			nvgFillColor(args.vg, nvgRGB(0x00, 0xff, 0x80));
+			nvgFillColor(args.vg, nvgRGB(0xcc, 0xec, 0x43));
 			nvgText(args.vg, col_bnd, text_y, "BND", NULL);
 		}
 		if (module->persistent.break_enabled) {
-			nvgFillColor(args.vg, nvgRGB(0xff, 0x80, 0x00));
+			nvgFillColor(args.vg, nvgRGB(0xf3, 0xf0, 0xdf));
 			nvgText(args.vg, col_brk, text_y, "BRK", NULL);
 		}
 		if (module->persistent.freeze_enabled) {
-			nvgFillColor(args.vg, nvgRGB(0x40, 0x80, 0xff));
+			nvgFillColor(args.vg, nvgRGB(0xd3, 0xb9, 0xef));
 			nvgText(args.vg, col_crp, text_y, "FRZ", NULL);
 		}
 
 		// Algorithm name centered on freeze column (swapped with FRZ)
-		nvgFillColor(args.vg, nvgRGB(0x80, 0xe0, 0xe0));
+		nvgFillColor(args.vg, nvgRGB(0xcc, 0xec, 0x43));
 		int algo = module->current_algo;
 		if (algo >= 0 && algo <= 4)
 			nvgText(args.vg, col_frz, text_y, kAlgoNames[algo], NULL);
@@ -675,101 +676,13 @@ struct CorrupterDisplay : LedDisplay {
 };
 
 // ---------------------------------------------------------------------------
-// Panel Label Overlay (NanoVG text replaces SVG path text)
-// On MetaModule the labels are baked into the faceplate PNG instead (see
-// metamodule/scripts/bake_panels.py), so this widget is compiled out there.
-// ---------------------------------------------------------------------------
-
-#ifndef METAMODULE
-struct CorrupterLabels : TransparentWidget {
-	std::string fontPath;
-
-	CorrupterLabels() {
-		fontPath = asset::system("res/fonts/DejaVuSans.ttf");
-	}
-
-	void drawLayer(const DrawArgs& args, int layer) override {
-		if (layer != 1) {
-			TransparentWidget::drawLayer(args, layer);
-			return;
-		}
-
-		std::shared_ptr<Font> font = APP->window->loadFont(fontPath);
-		if (!font) {
-			TransparentWidget::drawLayer(args, layer);
-			return;
-		}
-
-		NVGcontext* vg = args.vg;
-		nvgFontFaceId(vg, font->handle);
-
-		float x3[3] = {25.f, 45.72f, 66.44f};
-		float col[4] = {17.f, 35.48f, 53.96f, 72.44f};
-		float ppmm = box.size.x / 91.44f;
-		auto px = [ppmm](float mm) -> float { return mm * ppmm; };
-
-		NVGcolor colKnob   = nvgRGB(0x90, 0xb0, 0xd0);
-		NVGcolor colIO     = nvgRGB(0x90, 0xb0, 0xd0);
-		NVGcolor colBottom = nvgRGB(0x70, 0x90, 0xb0);
-
-		// --- I/O labels ---
-		nvgFontSize(vg, 8);
-		nvgFillColor(vg, colIO);
-		nvgTextAlign(vg, NVG_ALIGN_CENTER | NVG_ALIGN_BOTTOM);
-		nvgText(vg, px(10.f), px(12.8f), "IN L", NULL);
-		nvgText(vg, px(20.f), px(12.8f), "IN R", NULL);
-		nvgText(vg, px(35.f), px(12.8f), "CLOCK", NULL);
-		nvgText(vg, px(71.44f), px(12.8f), "OUT L", NULL);
-		nvgText(vg, px(81.44f), px(12.8f), "OUT R", NULL);
-
-		// --- Row 1 knob labels ---
-		nvgFontSize(vg, 9);
-		nvgFillColor(vg, colKnob);
-		nvgText(vg, px(x3[0]), px(28.f), "TIME", NULL);
-		nvgText(vg, px(x3[1]), px(28.f), "REPEATS", NULL);
-		nvgText(vg, px(x3[2]), px(28.f), "MIX", NULL);
-
-		// --- Row 2 knob labels ---
-		nvgText(vg, px(x3[0]), px(55.5f), "BEND", NULL);
-		nvgText(vg, px(x3[1]), px(55.5f), "BREAK", NULL);
-		nvgText(vg, px(x3[2]), px(55.5f), "CORRUPT", NULL);
-
-		// --- Button labels (above buttons at y=100.5) ---
-		nvgText(vg, px(col[0]), px(98.f), "BEND", NULL);
-		nvgText(vg, px(col[1]), px(98.f), "BREAK", NULL);
-		nvgText(vg, px(col[2]), px(98.f), "FREEZE", NULL);
-		nvgText(vg, px(col[3]), px(98.f), "ALGO", NULL);
-
-		// --- Bottom section labels ---
-		nvgFontSize(vg, 8);
-		nvgFillColor(vg, colBottom);
-		nvgText(vg, px(col[3]), px(105.5f), "GW", NULL);
-		nvgText(vg, px(x3[0]), px(115.8f), "MODE", NULL);
-		nvgText(vg, px(x3[1]), px(115.8f), "SLNC", NULL);
-		nvgText(vg, px(x3[2]), px(115.8f), "ST MODE", NULL);
-
-		TransparentWidget::drawLayer(args, layer);
-	}
-};
-#endif // !METAMODULE
-
-// ---------------------------------------------------------------------------
 // Widget
 // ---------------------------------------------------------------------------
 
 struct CorrupterWidget : ModuleWidget {
 	CorrupterWidget(CorrupterModule* module) {
 		setModule(module);
-		setPanel(createPanel(asset::plugin(pluginInstance, "res/Corrupter.svg")));
-
-#ifndef METAMODULE
-		// Panel text labels (rendered via NanoVG)
-		{
-			CorrupterLabels* labels = createWidget<CorrupterLabels>(Vec(0, 0));
-			labels->box.size = box.size;
-			addChild(labels);
-		}
-#endif
+		setPanel(createPanel(asset::plugin(pluginInstance, panelStyle::panel("Corrupter.svg"))));
 
 		// Screws
 		addChild(createWidget<ScrewSilver>(Vec(RACK_GRID_WIDTH, 0)));
@@ -779,77 +692,86 @@ struct CorrupterWidget : ModuleWidget {
 
 		// =========================================================
 		// 18 HP layout (91.44mm wide x 128.5mm tall)
-		// Spread across full height for breathing room
 		// =========================================================
 
 		// X positions for 3-column and 4-column grids
 		float x3[3] = {25.f, 45.72f, 66.44f};
 		float col[4] = {17.f, 35.48f, 53.96f, 72.44f};
 
-		// --- Audio I/O + Clock (top row) ---
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(10, 17)), module, CorrupterModule::INPUT_L));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(20, 17)), module, CorrupterModule::INPUT_R));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(35, 17)), module, CorrupterModule::INPUT_CLOCK));
-		addOutput(createOutputCentered<PJ301MPort>(mm2px(Vec(71.44, 17)), module, CorrupterModule::OUTPUT_L));
-		addOutput(createOutputCentered<PJ301MPort>(mm2px(Vec(81.44, 17)), module, CorrupterModule::OUTPUT_R));
+		// The original MetaModule panel retains its top I/O strip.
+#ifdef METAMODULE
+		constexpr float io_y = 17.f;
+		constexpr float lift = 0.f;
+		constexpr float lightOffset = 4.f;
+#else
+		constexpr float io_y = 118.f;
+		constexpr float lift = 15.f; // Matches the control group in res/rack/Corrupter.svg.
+		constexpr float lightOffset = 4.6f;
+#endif
+		// --- Audio I/O + Clock ---
+		addInput(createInputCentered<panelStyle::Port>(mm2px(Vec(10, io_y)), module, CorrupterModule::INPUT_L));
+		addInput(createInputCentered<panelStyle::Port>(mm2px(Vec(20, io_y)), module, CorrupterModule::INPUT_R));
+		addInput(createInputCentered<panelStyle::Port>(mm2px(Vec(35, io_y)), module, CorrupterModule::INPUT_CLOCK));
+		addOutput(createOutputCentered<panelStyle::Port>(mm2px(Vec(71.44, io_y)), module, CorrupterModule::OUTPUT_L));
+		addOutput(createOutputCentered<panelStyle::Port>(mm2px(Vec(81.44, io_y)), module, CorrupterModule::OUTPUT_R));
 
-		// --- Row 1: TIME / REPEATS / MIX (big knobs, +5mm for label clearance) ---
-		addParam(createParamCentered<RoundBigBlackKnob>(mm2px(Vec(x3[0], 36)), module, CorrupterModule::PARAM_TIME));
-		addParam(createParamCentered<RoundBigBlackKnob>(mm2px(Vec(x3[1], 36)), module, CorrupterModule::PARAM_REPEATS));
-		addParam(createParamCentered<RoundBigBlackKnob>(mm2px(Vec(x3[2], 36)), module, CorrupterModule::PARAM_MIX));
+		// --- Row 1: TIME / REPEATS / MIX (big knobs) ---
+		addParam(createParamCentered<panelStyle::Large>(mm2px(Vec(x3[0], 36 - lift)), module, CorrupterModule::PARAM_TIME));
+		addParam(createParamCentered<panelStyle::Large>(mm2px(Vec(x3[1], 36 - lift)), module, CorrupterModule::PARAM_REPEATS));
+		addParam(createParamCentered<panelStyle::Large>(mm2px(Vec(x3[2], 36 - lift)), module, CorrupterModule::PARAM_MIX));
 
 		// CV inputs below row 1 knobs
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(x3[0], 47)), module, CorrupterModule::INPUT_TIME_CV));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(x3[1], 47)), module, CorrupterModule::INPUT_REPEATS_CV));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(x3[2], 47)), module, CorrupterModule::INPUT_MIX_CV));
+		addInput(createInputCentered<panelStyle::Port>(mm2px(Vec(x3[0], 47 - lift)), module, CorrupterModule::INPUT_TIME_CV));
+		addInput(createInputCentered<panelStyle::Port>(mm2px(Vec(x3[1], 47 - lift)), module, CorrupterModule::INPUT_REPEATS_CV));
+		addInput(createInputCentered<panelStyle::Port>(mm2px(Vec(x3[2], 47 - lift)), module, CorrupterModule::INPUT_MIX_CV));
 
 		// --- Row 2: BEND / BREAK / CORRUPT (big knobs) ---
-		addParam(createParamCentered<RoundBigBlackKnob>(mm2px(Vec(x3[0], 63.5f)), module, CorrupterModule::PARAM_BEND));
-		addParam(createParamCentered<RoundBigBlackKnob>(mm2px(Vec(x3[1], 63.5f)), module, CorrupterModule::PARAM_BREAK));
-		addParam(createParamCentered<RoundBigBlackKnob>(mm2px(Vec(x3[2], 63.5f)), module, CorrupterModule::PARAM_CORRUPT));
+		addParam(createParamCentered<panelStyle::Large>(mm2px(Vec(x3[0], 63.5f - lift)), module, CorrupterModule::PARAM_BEND));
+		addParam(createParamCentered<panelStyle::Large>(mm2px(Vec(x3[1], 63.5f - lift)), module, CorrupterModule::PARAM_BREAK));
+		addParam(createParamCentered<panelStyle::Accent>(mm2px(Vec(x3[2], 63.5f - lift)), module, CorrupterModule::PARAM_CORRUPT));
 
 		// CV inputs + attenuators below row 2 knobs
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(20, 74.5f)), module, CorrupterModule::INPUT_BEND_CV));
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(30, 74.5f)), module, CorrupterModule::PARAM_BEND_CV_ATTN));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(40.72, 74.5f)), module, CorrupterModule::INPUT_BREAK_CV));
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(50.72, 74.5f)), module, CorrupterModule::PARAM_BREAK_CV_ATTN));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(61.44, 74.5f)), module, CorrupterModule::INPUT_CORRUPT_CV));
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(71.44, 74.5f)), module, CorrupterModule::PARAM_CORRUPT_CV_ATTN));
+		addInput(createInputCentered<panelStyle::Port>(mm2px(Vec(20, 74.5f - lift)), module, CorrupterModule::INPUT_BEND_CV));
+		addParam(createParamCentered<panelStyle::Trim>(mm2px(Vec(30, 74.5f - lift)), module, CorrupterModule::PARAM_BEND_CV_ATTN));
+		addInput(createInputCentered<panelStyle::Port>(mm2px(Vec(40.72, 74.5f - lift)), module, CorrupterModule::INPUT_BREAK_CV));
+		addParam(createParamCentered<panelStyle::Trim>(mm2px(Vec(50.72, 74.5f - lift)), module, CorrupterModule::PARAM_BREAK_CV_ATTN));
+		addInput(createInputCentered<panelStyle::Port>(mm2px(Vec(61.44, 74.5f - lift)), module, CorrupterModule::INPUT_CORRUPT_CV));
+		addParam(createParamCentered<panelStyle::Trim>(mm2px(Vec(71.44, 74.5f - lift)), module, CorrupterModule::PARAM_CORRUPT_CV_ATTN));
 
-		// --- LED Display (+10mm) ---
+		// --- LED Display ---
 		{
-			CorrupterDisplay* display = createWidget<CorrupterDisplay>(mm2px(Vec(7, 81.3)));
+			CorrupterDisplay* display = createWidget<CorrupterDisplay>(mm2px(Vec(7, 81.3f - lift)));
 			display->box.size = mm2px(Vec(77.44, 13));
 			display->module = module;
 			addChild(display);
 		}
 
-		// --- 4 columns below display: BND / BRK / CRP / FRZ ---
+		// --- 4 columns below display: BEND / BREAK / FREEZE / ALGO ---
 		// Enable buttons (no LEDs — screen indicators show active state)
-		float btn_y = 100.75f;
+		constexpr float btn_y = 100.75f - lift;
 
-		addParam(createParamCentered<VCVButton>(mm2px(Vec(col[0], btn_y)), module, CorrupterModule::PARAM_BEND_ENABLE));
-		addParam(createParamCentered<VCVButton>(mm2px(Vec(col[1], btn_y)), module, CorrupterModule::PARAM_BREAK_ENABLE));
-		addParam(createParamCentered<VCVButton>(mm2px(Vec(col[2], btn_y)), module, CorrupterModule::PARAM_FREEZE_ENABLE));
-		addParam(createParamCentered<VCVButton>(mm2px(Vec(col[3], btn_y)), module, CorrupterModule::PARAM_CORRUPT_ALGO));
+		addParam(createParamCentered<panelStyle::Button>(mm2px(Vec(col[0], btn_y)), module, CorrupterModule::PARAM_BEND_ENABLE));
+		addParam(createParamCentered<panelStyle::Button>(mm2px(Vec(col[1], btn_y)), module, CorrupterModule::PARAM_BREAK_ENABLE));
+		addParam(createParamCentered<panelStyle::Button>(mm2px(Vec(col[2], btn_y)), module, CorrupterModule::PARAM_FREEZE_ENABLE));
+		addParam(createParamCentered<panelStyle::Button>(mm2px(Vec(col[3], btn_y)), module, CorrupterModule::PARAM_CORRUPT_ALGO));
 
 		// Gate inputs + GW trimpot
-		float gate_y = 108.25f;
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(col[0], gate_y)), module, CorrupterModule::INPUT_BEND_GATE));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(col[1], gate_y)), module, CorrupterModule::INPUT_BREAK_GATE));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(col[2], gate_y)), module, CorrupterModule::INPUT_FREEZE_GATE));
-		addParam(createParamCentered<Trimpot>(mm2px(Vec(col[3], gate_y)), module, CorrupterModule::PARAM_GLITCH_WINDOW));
+		constexpr float gate_y = 108.25f - lift;
+		addInput(createInputCentered<panelStyle::Port>(mm2px(Vec(col[0], gate_y)), module, CorrupterModule::INPUT_BEND_GATE));
+		addInput(createInputCentered<panelStyle::Port>(mm2px(Vec(col[1], gate_y)), module, CorrupterModule::INPUT_BREAK_GATE));
+		addInput(createInputCentered<panelStyle::Port>(mm2px(Vec(col[2], gate_y)), module, CorrupterModule::INPUT_FREEZE_GATE));
+		addParam(createParamCentered<panelStyle::Trim>(mm2px(Vec(col[3], gate_y)), module, CorrupterModule::PARAM_GLITCH_WINDOW));
 
 		// --- Bottom section: settings buttons aligned under CV columns ---
-		float bot_y = 118.5f;
-		addParam(createParamCentered<VCVButton>(mm2px(Vec(x3[0], bot_y)), module, CorrupterModule::PARAM_MODE));
-		addChild(createLightCentered<SmallLight<GreenRedLight>>(mm2px(Vec(x3[0], bot_y + 4.0f)), module, CorrupterModule::LIGHT_MODE_GREEN));
+		constexpr float bot_y = 118.5f - lift;
+		addParam(createParamCentered<panelStyle::Button>(mm2px(Vec(x3[0], bot_y)), module, CorrupterModule::PARAM_MODE));
+		addChild(createLightCentered<SmallLight<GreenRedLight>>(mm2px(Vec(x3[0], bot_y + lightOffset)), module, CorrupterModule::LIGHT_MODE_GREEN));
 
-		addParam(createParamCentered<VCVButton>(mm2px(Vec(x3[1], bot_y)), module, CorrupterModule::PARAM_BREAK_MICRO_MODE));
-		addChild(createLightCentered<SmallLight<GreenLight>>(mm2px(Vec(x3[1], bot_y + 4.0f)), module, CorrupterModule::LIGHT_BREAK_MICRO));
+		addParam(createParamCentered<panelStyle::Button>(mm2px(Vec(x3[1], bot_y)), module, CorrupterModule::PARAM_BREAK_MICRO_MODE));
+		addChild(createLightCentered<SmallLight<GreenLight>>(mm2px(Vec(x3[1], bot_y + lightOffset)), module, CorrupterModule::LIGHT_BREAK_MICRO));
 
-		addParam(createParamCentered<VCVButton>(mm2px(Vec(x3[2], bot_y)), module, CorrupterModule::PARAM_STEREO_MODE));
-		addChild(createLightCentered<SmallLight<GreenLight>>(mm2px(Vec(x3[2], bot_y + 4.0f)), module, CorrupterModule::LIGHT_STEREO));
+		addParam(createParamCentered<panelStyle::Button>(mm2px(Vec(x3[2], bot_y)), module, CorrupterModule::PARAM_STEREO_MODE));
+		addChild(createLightCentered<SmallLight<GreenLight>>(mm2px(Vec(x3[2], bot_y + lightOffset)), module, CorrupterModule::LIGHT_STEREO));
 	}
 
 	void appendContextMenu(Menu* menu) override {

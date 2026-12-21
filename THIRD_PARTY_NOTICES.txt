@@ -1,0 +1,19 @@
+NoSuchDevice for VCV Rack — free plugin
+
+Copyright (c) 2026 Neal Sanche. See LICENSE for the MIT terms covering
+NoSuchDevice, including this integrated Hyperplane source, DSP adapters and
+code-drawn Revision D panel. This grant is for the included work, not the
+standalone repository, firmware, hardware files or third-party marks.
+
+MIT dependencies (each copyright (c) 2026 Neal Sanche):
+- ALN runtime and generated model tables, https://github.com/thorinside/aln-disting-nt
+  d1b01b40ff8a068fbcfc9233345442ef82171d4a: hyperplane/third_party/aln/LICENSE
+- BEAU DSP 5983913b8ed440bc2f43fbd390d11b9bdb349eb8: vendor/beau/LICENSE
+- Corrupter DSP ee51f4f745d778a4db3e3063c1a4c453b1afc669: vendor/corrupter-dsp/LICENSE
+
+Rack is external, not included. API use and linking rely on the VCV Rack
+Non-Commercial Plugin License Exception for plugins distributed free of
+charge. Rack Component Library graphics used via the host are copyright
+2016-2023 VCV, CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/).
+These are not relicensed under MIT. See https://vcvrack.com/manual/PluginLicensing
+and the SDK LICENSE.html.

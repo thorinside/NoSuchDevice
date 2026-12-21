@@ -1,4 +1,5 @@
 #include "plugin.hpp"
+#include "PanelStyle.hpp"
 
 struct TrigGate : Module
 {
@@ -76,21 +77,21 @@ struct TrigGateWidget : ModuleWidget
 	TrigGateWidget(TrigGate *module)
 	{
 		setModule(module);
-		setPanel(createPanel(asset::plugin(pluginInstance, "res/TrigGate.svg")));
+		setPanel(createPanel(asset::plugin(pluginInstance, panelStyle::panel("TrigGate.svg"))));
 
-		addChild(createWidget<ScrewBlack>(Vec(0, 0)));
-		addChild(createWidget<ScrewBlack>(Vec(box.size.x - RACK_GRID_WIDTH, 0)));
-		addChild(createWidget<ScrewBlack>(Vec(0, RACK_GRID_HEIGHT - RACK_GRID_WIDTH)));
-		addChild(createWidget<ScrewBlack>(Vec(box.size.x - RACK_GRID_WIDTH, RACK_GRID_HEIGHT - RACK_GRID_WIDTH)));
+		addChild(createWidget<panelStyle::Screw>(Vec(0, 0)));
+		addChild(createWidget<panelStyle::Screw>(Vec(box.size.x - RACK_GRID_WIDTH, 0)));
+		addChild(createWidget<panelStyle::Screw>(Vec(0, RACK_GRID_HEIGHT - RACK_GRID_WIDTH)));
+		addChild(createWidget<panelStyle::Screw>(Vec(box.size.x - RACK_GRID_WIDTH, RACK_GRID_HEIGHT - RACK_GRID_WIDTH)));
 
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(7.62, 24.672)), module, TrigGate::START_INPUT));
-		addInput(createInputCentered<PJ301MPort>(mm2px(Vec(7.62, 37.353)), module, TrigGate::STOP_INPUT));
+		addInput(createInputCentered<panelStyle::Port>(mm2px(Vec(7.62, 24.672)), module, TrigGate::START_INPUT));
+		addInput(createInputCentered<panelStyle::Port>(mm2px(Vec(7.62, 37.353)), module, TrigGate::STOP_INPUT));
 
-		addOutput(createOutputCentered<PJ301MPort>(mm2px(Vec(7.62, 109.232)), module, TrigGate::GATE_OUTPUT));
+		addOutput(createOutputCentered<panelStyle::Port>(mm2px(Vec(7.62, 109.232)), module, TrigGate::GATE_OUTPUT));
 
-		addChild(createLightCentered<MediumLight<BlueLight>>(mm2px(Vec(7.62, 18.525)), module, TrigGate::START_LIGHT));
-		addChild(createLightCentered<MediumLight<BlueLight>>(mm2px(Vec(7.62, 31.095)), module, TrigGate::STOP_LIGHT));
-		addChild(createLightCentered<MediumLight<BlueLight>>(mm2px(Vec(7.62, 101.862)), module, TrigGate::GATE_LIGHT));
+		addChild(createLightCentered<panelStyle::Indicator>(mm2px(Vec(7.62, 18.525)), module, TrigGate::START_LIGHT));
+		addChild(createLightCentered<panelStyle::Indicator>(mm2px(Vec(7.62, 31.095)), module, TrigGate::STOP_LIGHT));
+		addChild(createLightCentered<panelStyle::Indicator>(mm2px(Vec(7.62, 101.862)), module, TrigGate::GATE_LIGHT));
 	}
 };
 

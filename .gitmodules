@@ -1,3 +1,6 @@
 [submodule "vendor/corrupter-dsp"]
 	path = vendor/corrupter-dsp
 	url = https://github.com/thorinside/corrupter.git
+[submodule "vendor/beau"]
+	path = vendor/beau
+	url = https://github.com/thorinside/beau.git

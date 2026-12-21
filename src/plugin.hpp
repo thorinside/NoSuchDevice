@@ -10,3 +10,7 @@ extern Plugin* pluginInstance;
 extern Model* modelTrigGate;
 extern Model* modelDivTrig;
 extern Model* modelCorrupter;
+#ifndef METAMODULE
+extern Model* modelBEAU;
+extern Model* modelHyperplane;
+#endif
